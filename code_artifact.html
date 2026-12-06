@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>佛教靠我｜HUMANISTIC BUDDHISM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- 使用 Noto Serif TC 營造日系人文雜誌的襯線體質感 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#86AEB5', // 灰青藍
+                        bg: '#F5F2E9',      // 暖象牙白
+                        text: '#203D4B',    // 深墨藍
+                        accent: '#D87956',  // 珊瑚橘
+                        aux: '#BDCDD0',     // 霧藍灰
+                        paper: '#FCFAF5'    // 暖白
+                    },
+                    fontFamily: {
+                        serif: ['"Noto Serif TC"', 'serif'],
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px rgba(134, 174, 181, 0.15)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: theme('colors.bg');
+            color: theme('colors.text');
+            font-family: theme('fontFamily.sans');
+            overflow-x: hidden;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+        }
+        h1, h2, h3, .font-serif {
+            font-family: theme('fontFamily.serif');
+        }
+        /* 自定義捲軸 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: theme('colors.aux'); border-radius: 3px; }
+        
+        /* 轉場動畫 */
+        .page-section {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-out;
+            transform: translateY(10px);
+        }
+        .page-section.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 雜誌風網格線 */
+        .magazine-border {
+            position: relative;
+        }
+        .magazine-border::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border: 1px solid theme('colors.aux');
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        /* 按鈕樣式 */
+        .btn-primary {
+            background-color: theme('colors.primary');
+            color: theme('colors.paper');
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            background-color: theme('colors.text');
+            transform: translateY(-2px);
+        }
+        .btn-outline {
+            border: 1px solid theme('colors.primary');
+            color: theme('colors.text');
+            transition: all 0.3s ease;
+        }
+        .btn-outline:hover, .btn-outline.selected {
+            background-color: theme('colors.primary');
+            color: theme('colors.paper');
+        }
+
+        /* 輸入框樣式 */
+        .input-line {
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid theme('colors.aux');
+            border-radius: 0;
+            padding: 8px 0;
+            transition: border-color 0.3s;
+        }
+        .input-line:focus {
+            outline: none;
+            border-bottom-color: theme('colors.primary');
+        }
+        
+        textarea.input-box {
+            background-color: theme('colors.paper');
+            border: 1px solid theme('colors.aux');
+            border-radius: 4px;
+            padding: 12px;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        textarea.input-box:focus {
+            outline: none;
+            border-color: theme('colors.primary');
+        }
+
+        /* 進度條 */
+        #progress-nav {
+            transition: top 0.3s;
+        }
+        .step-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background-color: theme('colors.aux');
+            transition: all 0.3s;
+        }
+        .step-dot.active {
+            background-color: theme('colors.accent');
+            transform: scale(1.5);
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- 頂部進度導航 (首頁不顯示) -->
+    <nav id="progress-nav" class="fixed top-0 left-0 w-full z-50 bg-bg/90 backdrop-blur-sm border-b border-aux/30 hidden">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center text-xs tracking-widest font-serif">
+            <span class="text-primary font-bold">佛教靠我</span>
+            <div class="flex items-center gap-6" id="step-indicators">
+                <div class="flex items-center gap-2"><div class="step-dot" data-step="1"></div><span class="hidden sm:inline text-aux" data-label="1">聞</span></div>
+                <div class="flex items-center gap-2"><div class="step-dot" data-step="2"></div><span class="hidden sm:inline text-aux" data-label="2">思</span></div>
+                <div class="flex items-center gap-2"><div class="step-dot" data-step="3"></div><span class="hidden sm:inline text-aux" data-label="3">修</span></div>
+                <div class="flex items-center gap-2"><div class="step-dot" data-step="4"></div><span class="hidden sm:inline text-aux" data-label="4">行</span></div>
+            </div>
+            <span id="nav-user-name" class="text-aux"></span>
+        </div>
+    </nav>
+
+    <main class="flex-grow flex flex-col items-center w-full max-w-4xl mx-auto p-4 sm:p-8 pt-16">
+
+        <!-- 0. 首頁 -->
+        <section id="page-0" class="page-section active w-full h-full flex flex-col justify-center min-h-[80vh]">
+            <div class="magazine-border p-6 sm:p-12 bg-paper flex flex-col items-center text-center shadow-soft relative overflow-hidden">
+                <!-- SVG 插畫: 多人前行意象 -->
+                <div class="w-full max-w-md mx-auto mb-8 relative">
+                    <svg viewBox="0 0 400 250" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <rect width="400" height="250" fill="#FCFAF5"/>
+                        <!-- 裝飾元素 -->
+                        <path d="M50 50 Q150 20 250 80 T350 40" stroke="#BDCDD0" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>
+                        <circle cx="80" cy="70" r="4" fill="#D87956"/>
+                        <circle cx="280" cy="40" r="3" fill="#D87956"/>
+                        
+                        <!-- 人物意象群 -->
+                        <g stroke="#203D4B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <!-- 人物1 左側長者 -->
+                            <path d="M120 180 L120 130 C120 110 140 100 150 110 L160 130" fill="none"/>
+                            <circle cx="130" cy="95" r="10" fill="#F5F2E9"/>
+                            <path d="M110 150 L120 180 L140 180 L145 150" fill="#86AEB5" stroke="none" opacity="0.8"/>
+                            
+                            <!-- 人物2 中間青年 -->
+                            <path d="M190 190 L195 120 C195 100 215 90 225 100 L230 140" fill="none"/>
+                            <circle cx="205" cy="80" r="12" fill="#F5F2E9"/>
+                            <path d="M185 140 L190 190 L215 190 L220 140" fill="#D87956" stroke="none" opacity="0.8"/>
+                            
+                            <!-- 人物3 閱讀者 -->
+                            <path d="M270 185 L265 130 C265 110 245 105 240 120" fill="none"/>
+                            <circle cx="255" cy="90" r="11" fill="#F5F2E9"/>
+                            <rect x="235" y="115" width="15" height="20" fill="#86AEB5" transform="rotate(-15 235 115)"/>
+                        </g>
+                        <!-- 地平線 -->
+                        <line x1="40" y1="190" x2="360" y2="190" stroke="#203D4B" stroke-width="2"/>
+                    </svg>
+                </div>
+
+                <p class="text-accent tracking-[0.2em] text-xs font-bold mb-2">HUMANISTIC BUDDHISM</p>
+                <h1 class="text-4xl sm:text-5xl font-black mb-4 tracking-wider">佛教靠我</h1>
+                <h2 class="text-lg sm:text-xl text-primary font-serif mb-8 border-b border-aux pb-4 inline-block px-8">佛教與我有什麼關係？</h2>
+                
+                <p class="text-sm sm:text-base leading-relaxed text-text/80 max-w-lg mb-10 text-justify">
+                    「佛教走過兩千多年，不只是因為有人傳承經典，更因為每一個時代，都有人願意將佛法帶進生活。」<br><br>
+                    這一次，讓我們從星雲大師的故事出發，重新思考佛教、世界與自己的關係。
+                </p>
+
+                <div class="w-full max-w-xs space-y-6">
+                    <div>
+                        <input type="text" id="user-name" placeholder="請輸入您的姓名或代號" class="input-line w-full text-center text-lg" autocomplete="off">
+                        <p class="text-xs text-aux mt-2">* 僅作本次學習紀錄，不對外公開</p>
+                    </div>
+                    <button onclick="app.start()" class="btn-primary w-full py-3 rounded tracking-widest font-serif">開始探索</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 1. 聞：影片回顧 -->
+        <section id="page-1" class="page-section w-full">
+            <div class="text-center mb-8">
+                <p class="text-primary tracking-widest text-sm mb-2 font-serif">聞 / 第一階段</p>
+                <h2 class="text-2xl sm:text-3xl font-bold mb-2">LISTEN & DISCOVER</h2>
+                <p class="text-text/70 text-sm">佛教為何存在於人間？（回顧影片內容）</p>
+            </div>
+            
+            <div class="bg-paper p-6 sm:p-10 shadow-soft relative magazine-border min-h-[400px] flex flex-col">
+                <!-- SVG: 閱讀與聆聽意象 -->
+                <div class="absolute top-4 right-4 w-16 opacity-50">
+                    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="50" cy="50" r="40" stroke="#BDCDD0" stroke-width="2"/>
+                        <path d="M30 60 C30 40 70 40 70 60" stroke="#D87956" stroke-width="2"/>
+                        <circle cx="50" cy="35" r="8" fill="#86AEB5"/>
+                    </svg>
+                </div>
+
+                <div class="flex justify-between items-center text-aux text-sm mb-6 border-b border-aux/30 pb-2">
+                    <span id="q-progress">問題 1 / 14</span>
+                </div>
+
+                <div id="quiz-container" class="flex-grow">
+                    <h3 id="q-text" class="text-lg sm:text-xl font-serif leading-relaxed mb-8"></h3>
+                    <div id="q-options" class="space-y-4">
+                        <!-- 選項動態生成 -->
+                    </div>
+                </div>
+
+                <div class="flex justify-between mt-8 pt-4 border-t border-aux/30">
+                    <button id="btn-prev-q" onclick="app.quiz.prev()" class="text-primary hover:text-text transition-colors text-sm tracking-wider px-4 py-2 invisible">← 上一題</button>
+                    <button id="btn-next-q" onclick="app.quiz.next()" class="btn-primary px-6 py-2 rounded text-sm tracking-wider opacity-50 cursor-not-allowed" disabled>下一題 →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 思：深度討論 -->
+        <section id="page-2" class="page-section w-full">
+            <div class="text-center mb-8">
+                <p class="text-primary tracking-widest text-sm mb-2 font-serif">思 / 第二階段</p>
+                <h2 class="text-2xl sm:text-3xl font-bold mb-2">REFLECT & UNDERSTAND</h2>
+                <p class="text-text/70 text-sm">人間佛教究竟在實踐什麼？</p>
+            </div>
+
+            <div id="reflect-selection" class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+                <!-- 卡片 A -->
+                <div onclick="app.reflect.selectTopic('A')" class="bg-paper p-6 cursor-pointer hover:shadow-soft transition-all border border-transparent hover:border-primary flex flex-col items-center text-center group">
+                    <div class="w-16 h-16 mb-4">
+                        <svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="45" fill="#F5F2E9"/><path d="M30 70 C30 50 70 50 70 70" stroke="#86AEB5" stroke-width="4"/><circle cx="50" cy="40" r="10" fill="#D87956"/></svg>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2 group-hover:text-primary">服務還是迎合？</h3>
+                    <p class="text-xs text-text/60">印度佛教的衰落與大師走入人間的實踐。</p>
+                </div>
+                <!-- 卡片 B -->
+                <div onclick="app.reflect.selectTopic('B')" class="bg-paper p-6 cursor-pointer hover:shadow-soft transition-all border border-transparent hover:border-primary flex flex-col items-center text-center group">
+                    <div class="w-16 h-16 mb-4">
+                        <svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="45" fill="#F5F2E9"/><path d="M40 60 C40 40 60 40 60 60" stroke="#203D4B" stroke-width="4"/><circle cx="50" cy="35" r="8" fill="#86AEB5"/><path d="M20 50 L35 50" stroke="#D87956" stroke-width="3"/><path d="M80 50 L65 50" stroke="#D87956" stroke-width="3"/></svg>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2 group-hover:text-primary">慈悲與尊重？</h3>
+                    <p class="text-xs text-text/60">巴西如來之子與菲律賓音樂劇的信仰包容。</p>
+                </div>
+                <!-- 卡片 C -->
+                <div onclick="app.reflect.selectTopic('C')" class="bg-paper p-6 cursor-pointer hover:shadow-soft transition-all border border-transparent hover:border-primary flex flex-col items-center text-center group">
+                    <div class="w-16 h-16 mb-4">
+                        <svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="45" fill="#F5F2E9"/><rect x="40" y="30" width="20" height="40" fill="#86AEB5"/><path d="M30 70 L70 70" stroke="#203D4B" stroke-width="4"/></svg>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2 group-hover:text-primary">人成即佛成？</h3>
+                    <p class="text-xs text-text/60">藝術家的專注工作與無我的修行。</p>
+                </div>
+            </div>
+
+            <!-- 討論區塊 (預設隱藏) -->
+            <div id="reflect-form" class="bg-paper p-6 sm:p-10 shadow-soft magazine-border hidden">
+                <div class="flex justify-between items-start mb-6">
+                    <div>
+                        <span id="topic-badge" class="inline-block bg-primary/10 text-primary text-xs px-2 py-1 mb-2 font-serif"></span>
+                        <h3 id="topic-title" class="text-xl font-bold"></h3>
+                    </div>
+                    <button onclick="app.reflect.reset()" class="text-xs text-aux hover:text-text underline">重新選擇</button>
+                </div>
+                
+                <div class="bg-bg p-4 mb-6 text-sm text-text/80 rounded border-l-4 border-primary">
+                    <p id="topic-bg" class="mb-2 font-bold"></p>
+                    <ul id="topic-qs" class="list-decimal pl-4 space-y-1"></ul>
+                    <p id="topic-hint" class="mt-3 text-xs text-accent"></p>
+                </div>
+
+                <p class="text-sm mb-2 font-serif text-text/70">請寫下您的觀點：</p>
+                <textarea id="reflect-answer" class="input-box w-full h-48 mb-6" placeholder="您可以引用影片案例，並提出自己的想法..."></textarea>
+                
+                <div class="text-right">
+                    <button onclick="app.nextPhase(3)" class="btn-primary px-8 py-2 rounded tracking-wider">提交觀點，前往下一步</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 修：自我覺察 -->
+        <section id="page-3" class="page-section w-full">
+            <div class="text-center mb-8">
+                <p class="text-primary tracking-widest text-sm mb-2 font-serif">修 / 第三階段</p>
+                <h2 class="text-2xl sm:text-3xl font-bold mb-2">LOOK WITHIN</h2>
+                <p class="text-text/70 text-sm">我是否活出了自己認同的佛法？</p>
+            </div>
+
+            <div class="bg-paper p-6 sm:p-12 shadow-soft magazine-border max-w-2xl mx-auto">
+                <div class="w-16 mx-auto mb-8">
+                     <!-- 靜心書寫 SVG -->
+                     <svg viewBox="0 0 100 100" fill="none">
+                         <path d="M20 80 L80 80" stroke="#BDCDD0" stroke-width="2"/>
+                         <path d="M50 20 L40 60 L60 60 Z" fill="#86AEB5" opacity="0.3"/>
+                         <path d="M45 70 C45 60 55 60 55 70" stroke="#D87956" stroke-width="2"/>
+                     </svg>
+                </div>
+
+                <div class="mb-10">
+                    <label class="block text-lg font-serif mb-4">一、我在什麼時候，最容易做不到自己認同的佛法？</label>
+                    <select id="awareness-select" onchange="app.lookWithin.updatePrompt()" class="w-full bg-transparent border-b border-text/30 p-2 focus:outline-none focus:border-primary text-text">
+                        <option value="" disabled selected>請選擇一個最符合的情境...</option>
+                        <option value="期待被肯定">期待被肯定，或害怕失敗。</option>
+                        <option value="堅持自己是對的">堅持自己是對的，或想控制結果。</option>
+                        <option value="沒有真正理解對方">有心幫忙，卻沒有真正理解對方。</option>
+                        <option value="忘記初心">忙碌而逐漸忘記初心。</option>
+                        <option value="沒有行動">知道應該做，卻遲遲沒有行動。</option>
+                        <option value="其他">其他，或仍在觀察自己。</option>
+                    </select>
+                </div>
+
+                <div id="awareness-prompt-area" class="hidden opacity-0 transition-opacity duration-500">
+                    <label class="block text-lg font-serif mb-2">二、轉念與觀照</label>
+                    <p id="awareness-prompt-text" class="text-sm text-accent mb-4 font-bold bg-accent/10 p-3 border-l-2 border-accent"></p>
+                    <p class="text-xs text-text/60 mb-2">如果再次遇到類似的事，試著回顧：我原本的想法是... 我現在看見了... 我願意改變的是...</p>
+                    <textarea id="awareness-answer" class="input-box w-full h-40 mb-4" placeholder="安靜地寫下對自己的觀察..."></textarea>
+                    
+                    <div class="flex items-center gap-2 mb-8">
+                        <input type="checkbox" id="share-reflection" class="w-4 h-4 text-primary bg-bg border-aux rounded focus:ring-primary focus:ring-2">
+                        <label for="share-reflection" class="text-xs text-text/70 cursor-pointer">我願意與老師分享這段反思（預設僅留存於本機）</label>
+                    </div>
+
+                    <div class="text-center">
+                        <button onclick="app.nextPhase(4)" class="btn-primary px-8 py-3 rounded tracking-widest font-serif w-full sm:w-auto">沉澱後，前往實踐</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 行：七日行動 -->
+        <section id="page-4" class="page-section w-full">
+            <div class="text-center mb-8">
+                <p class="text-primary tracking-widest text-sm mb-2 font-serif">行 / 第四階段</p>
+                <h2 class="text-2xl sm:text-3xl font-bold mb-2">PUT INTO PRACTICE</h2>
+                <p class="text-text/70 text-sm">佛教靠我，我能承擔什麼？</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- 填寫區 -->
+                <div class="bg-paper p-6 sm:p-8 shadow-soft magazine-border">
+                    <h3 class="font-serif text-lg mb-6 border-b border-aux/30 pb-2">設定我的七日行動</h3>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm mb-1 text-text/80">實踐方向</label>
+                            <select id="action-dir" onchange="app.practice.updateCard()" class="w-full bg-bg border border-aux rounded p-2 focus:outline-none focus:border-primary text-sm">
+                                <option value="四給：給人信心、歡喜、希望、方便">四給：讓一個人因我而增加信心、歡喜、希望或方便</option>
+                                <option value="看見需要：主動回應被忽略的需求">看見需要：發現一個被忽略的需要，主動回應</option>
+                                <option value="結善緣：提供適當的助緣">結善緣：為他人的成長提供適當的助緣</option>
+                                <option value="放下我：理解、聆聽與合作">放下我：在意見不同時，練習理解、聆聽與合作</option>
+                                <option value="不忘初心：觀照發心">不忘初心：在工作或服務中，重新觀照自己的發心</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm mb-1 text-text/80">具體行動 (我願意做什麼？)</label>
+                            <input type="text" id="action-what" oninput="app.practice.updateCard()" class="input-line w-full text-sm" placeholder="例如：每天早上對同事微笑問好">
+                        </div>
+                        <div>
+                            <label class="block text-sm mb-1 text-text/80">對象/時間/地點</label>
+                            <input type="text" id="action-where" oninput="app.practice.updateCard()" class="input-line w-full text-sm" placeholder="例如：辦公室，每天上午 9 點">
+                        </div>
+                        <div>
+                            <label class="block text-sm mb-1 text-text/80">我如何檢視自己做到？</label>
+                            <input type="text" id="action-check" oninput="app.practice.updateCard()" class="input-line w-full text-sm" placeholder="例如：在筆記本打勾">
+                        </div>
+                        <div>
+                            <label class="block text-sm mb-1 text-text/80">遇到困難時，提醒自己的一句話</label>
+                            <input type="text" id="action-memo" oninput="app.practice.updateCard()" class="input-line w-full text-sm" placeholder="例如：不忘初心">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 預覽區 -->
+                <div class="flex flex-col items-center justify-center">
+                    <p class="text-xs text-aux mb-2">行動卡預覽</p>
+                    <canvas id="action-canvas" width="400" height="500" class="shadow-lg max-w-full h-auto bg-white rounded"></canvas>
+                    
+                    <div class="mt-6 w-full flex flex-col gap-3">
+                        <button onclick="app.practice.downloadCard()" class="btn-outline w-full py-2 rounded text-sm flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            儲存行動卡 (保留至手機)
+                        </button>
+                        <button onclick="app.submitData()" class="btn-primary w-full py-3 rounded tracking-widest font-bold">完成學習，提交紀錄</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. 完成頁 -->
+        <section id="page-5" class="page-section w-full text-center py-10">
+            <div id="loading-state" class="hidden flex-col items-center justify-center h-64">
+                <div class="w-12 h-12 border-4 border-aux border-t-primary rounded-full animate-spin mb-4"></div>
+                <p class="text-primary font-serif tracking-widest">紀錄提交中...</p>
+            </div>
+
+            <div id="success-state" class="hidden bg-paper p-8 sm:p-16 shadow-soft magazine-border max-w-3xl mx-auto relative">
+                <div class="absolute top-0 left-0 w-full h-2 bg-primary"></div>
+                <h2 class="text-3xl font-serif text-primary mb-2">圓滿完成</h2>
+                <p class="text-text/70 mb-8">感謝您的參與，<span id="final-name" class="font-bold"></span></p>
+
+                <p class="text-lg font-serif leading-loose mb-10 max-w-xl mx-auto text-justify">
+                    「佛教靠我，不是要我一個人承擔所有的事情，而是從自己的能力、因緣與願心出發，成為利益他人的一份力量。」
+                </p>
+
+                <div class="grid grid-cols-2 gap-4 text-left max-w-lg mx-auto mb-10 text-sm">
+                    <div class="bg-bg p-4 rounded">
+                        <p class="text-aux text-xs mb-1">影片回顧</p>
+                        <p class="font-bold text-lg"><span id="final-score" class="text-accent"></span> / 14 題</p>
+                    </div>
+                    <div class="bg-bg p-4 rounded">
+                        <p class="text-aux text-xs mb-1">實踐方向</p>
+                        <p id="final-action" class="font-bold truncate text-primary"></p>
+                    </div>
+                </div>
+
+                <div class="text-xs text-aux mb-8 space-y-1">
+                    <p>聞，是認識大師。思，是理解大師。</p>
+                    <p>修，是反觀自己。行，是延續願力。</p>
+                </div>
+
+                <div class="bg-green-50 text-green-700 p-3 rounded text-xs mb-6 border border-green-200">
+                    <p>✅ 資料已模擬提交完成 (前端展示模式)</p>
+                </div>
+
+                <button onclick="location.reload()" class="text-sm text-text/50 underline hover:text-text">返回首頁重新開始</button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="mt-auto py-6 text-center text-xs text-aux/60 font-serif">
+        <p>© 設計署名 @NengChao | 佛教靠我互動學習網站</p>
+    </footer>
+
+    <!-- JavaScript 邏輯 -->
+    <script>
+        const app = {
+            state: {
+                userName: '',
+                currentStep: 0, // 0:home, 1:listen, 2:reflect, 3:look, 4:practice, 5:done
+                quiz: {
+                    answers: new Array(14).fill(null),
+                    currentIndex: 0
+                },
+                reflect: {
+                    topic: '',
+                    answer: ''
+                },
+                lookWithin: {
+                    awareness: '',
+                    answer: '',
+                    share: false
+                },
+                practice: {
+                    dir: '', what: '', where: '', check: '', memo: ''
+                }
+            },
+
+            // 問題資料庫 (A為正解，渲染時會打亂)
+            quizData: [
+                { q: "佛教延續兩千多年的核心原因？", opts: [{t:"每個時代都有人將佛法落實於生活", c:true}, {t:"經典保存完整", c:false}, {t:"得到帝王支持", c:false}, {t:"儀式莊嚴", c:false}] },
+                { q: "星雲大師來生的願望？", opts: [{t:"乘願再來當和尚繼續服務大眾", c:true}, {t:"往生淨土", c:false}, {t:"成為學者", c:false}, {t:"追求個人解脫", c:false}] },
+                { q: "印度佛教衰落的內部主因？", opts: [{t:"脫離群眾，走向學院與哲學化", c:true}, {t:"缺乏資金", c:false}, {t:"經典散佚", c:false}, {t:"僧人太多", c:false}] },
+                { q: "人間佛教的四個標準：佛說的、人要的、淨化的及？", opts: [{t:"善美的", c:true}, {t:"傳統的", c:false}, {t:"嚴肅的", c:false}, {t:"避世的", c:false}] },
+                { q: "印度沙彌學園如何弘法？", opts: [{t:"辦教育翻轉孩童宿命", c:true}, {t:"強迫改信", c:false}, {t:"只建寺廟", c:false}, {t:"提供金錢", c:false}] },
+                { q: "大師童年分糖果體現何種精神？", opts: [{t:"四給：給人信心、歡喜、希望、方便", c:true}, {t:"隨緣", c:false}, {t:"忍辱", c:false}, {t:"禪定", c:false}] },
+                { q: "巴西「如來之子」教育核心？", opts: [{t:"培養同理心、尊嚴與五戒", c:true}, {t:"培養球星", c:false}, {t:"學習中文", c:false}, {t:"學習念經", c:false}] },
+                { q: "巴西足球隊面對勝負的態度？", opts: [{t:"勝不驕敗不餒的集體創作", c:true}, {t:"在乎獎金", c:false}, {t:"推卸責任", c:false}, {t:"個人英雄主義", c:false}] },
+                { q: "大師用種子、水、陽光說明什麼？", opts: [{t:"眾緣和合的因緣觀", c:true}, {t:"農業技術", c:false}, {t:"環保理念", c:false}, {t:"自然科學", c:false}] },
+                { q: "菲律賓悉達多音樂劇展現什麼？", opts: [{t:"跨越宗教文化的包容尊重", c:true}, {t:"只演給佛教徒看", c:false}, {t:"商業利益", c:false}, {t:"顛覆傳統", c:false}] },
+                { q: "「釋迦牟尼佛住在心裡」代表什麼？", opts: [{t:"人人皆有佛性皆可覺悟", c:true}, {t:"佛像不重要", c:false}, {t:"心理暗示", c:false}, {t:"唯心論", c:false}] },
+                { q: "楊惠姍創作觀音的意義？", opts: [{t:"不斷自我反省與覺醒的修行", c:true}, {t:"為了賣錢", c:false}, {t:"追求名聲", c:false}, {t:"藝術挑戰", c:false}] },
+                { q: "人際對立的根源通常是？", opts: [{t:"放不下「我」字與自我執著", c:true}, {t:"資源不足", c:false}, {t:"語言不通", c:false}, {t:"法規不全", c:false}] },
+                { q: "李自健的藝術體現了什麼？", opts: [{t:"不忘初心與「人成即佛成」", c:true}, {t:"迎合市場", c:false}, {t:"逃避現實", c:false}, {t:"追求前衛", c:false}] }
+            ],
+
+            reflectData: {
+                'A': { t: "服務還是迎合？", bg: "印度佛教因與民眾疏離而逐漸失去群眾基礎；星雲大師則透過慈善、教育及文化走入人間。", qs: ["選擇影片中的一個案例，說明它如何回應人的真實需要。","如果「人要的」與「淨化的」不一致，佛教應如何回應？","佛教如何既不疏離人，也不只是迎合人？"], hint: "思想提示：契理契機、人間佛教四個標準。" },
+                'B': { t: "慈悲與尊重？", bg: "巴西「如來之子」不要求孩子一定信仰佛教；菲律賓悉達多音樂劇演員多是天主教徒。", qs: ["從巴西或菲律賓的故事，說明人間佛教如何尊重信仰與尊嚴。","如果真心想幫助人，但他不願接受你的方法，該堅持還是放下？","慈悲、責任與控制之間的界線在哪裡？"], hint: "思想提示：慈悲、同理心、平等、四攝法、四給。" },
+                'C': { t: "人成即佛成？", bg: "楊惠姍透過藝術創作進行自我反省；李自健在星雲大師的鼓勵下專心作畫。", qs: ["選擇一位藝術家的故事，說明其工作如何成為修行。","在什麼條件下，全心投入才具有修行的意義？","放下「我」，是否等於放棄自己的立場與判斷？"], hint: "思想提示：人成即佛成、無我、不忘初心。" }
+            },
+
+            init() {
+                // 打亂選擇題選項
+                this.quizData.forEach(q => {
+                    q.opts = q.opts.sort(() => Math.random() - 0.5);
+                });
+                
+                // 綁定輸入同步
+                document.getElementById('user-name').addEventListener('input', (e) => this.state.userName = e.target.value.trim());
+                document.getElementById('reflect-answer').addEventListener('input', (e) => this.state.reflect.answer = e.target.value);
+                document.getElementById('awareness-answer').addEventListener('input', (e) => this.state.lookWithin.answer = e.target.value);
+                document.getElementById('share-reflection').addEventListener('change', (e) => this.state.lookWithin.share = e.target.checked);
+            },
+
+            start() {
+                if(!this.state.userName) {
+                    alert("請先輸入您的姓名或代號以開始旅程。");
+                    return;
+                }
+                document.getElementById('nav-user-name').innerText = this.state.userName;
+                document.getElementById('progress-nav').classList.remove('hidden');
+                this.nextPhase(1);
+            },
+
+            nextPhase(step) {
+                document.querySelectorAll('.page-section').forEach(el => {
+                    el.classList.remove('active');
+                    setTimeout(() => el.style.display = 'none', 500); // Wait for fade out
+                });
+                
+                setTimeout(() => {
+                    const nextEl = document.getElementById(`page-${step}`);
+                    nextEl.style.display = step === 0 ? 'flex' : 'block';
+                    // Trigger reflow
+                    void nextEl.offsetWidth;
+                    nextEl.classList.add('active');
+                    window.scrollTo({top: 0, behavior: 'smooth'});
+                }, 500);
+
+                this.state.currentStep = step;
+                this.updateNav();
+
+                if(step === 1) this.quiz.render();
+                if(step === 4) this.practice.updateCard();
+            },
+
+            updateNav() {
+                const step = this.state.currentStep;
+                if(step > 0 && step < 5) {
+                    document.querySelectorAll('.step-dot').forEach((dot, index) => {
+                        if(index + 1 === step) dot.classList.add('active');
+                        else dot.classList.remove('active');
+                    });
+                    document.querySelectorAll('#step-indicators span').forEach((span, index) => {
+                        if(index + 1 === step) { span.classList.add('text-text', 'font-bold'); span.classList.remove('text-aux'); }
+                        else { span.classList.remove('text-text', 'font-bold'); span.classList.add('text-aux'); }
+                    });
+                } else {
+                    document.getElementById('progress-nav').classList.add('hidden');
+                }
+            },
+
+            // 聞：測驗邏輯
+            quiz: {
+                render() {
+                    const idx = app.state.quiz.currentIndex;
+                    const data = app.quizData[idx];
+                    
+                    document.getElementById('q-progress').innerText = `問題 ${idx + 1} / 14`;
+                    document.getElementById('q-text').innerText = data.q;
+                    
+                    const optsContainer = document.getElementById('q-options');
+                    optsContainer.innerHTML = '';
+                    
+                    data.opts.forEach((opt, oIdx) => {
+                        const btn = document.createElement('button');
+                        btn.className = `w-full text-left p-4 border rounded transition-all flex items-center gap-3 ${app.state.quiz.answers[idx] === oIdx ? 'btn-outline selected' : 'btn-outline border-aux hover:border-primary'}`;
+                        btn.innerHTML = `<span class="w-6 h-6 rounded-full border border-current flex-shrink-0 flex items-center justify-center text-xs">${['A','B','C','D'][oIdx]}</span> <span>${opt.t}</span>`;
+                        btn.onclick = () => app.quiz.select(oIdx);
+                        optsContainer.appendChild(btn);
+                    });
+
+                    document.getElementById('btn-prev-q').style.visibility = idx > 0 ? 'visible' : 'hidden';
+                    
+                    const nextBtn = document.getElementById('btn-next-q');
+                    if(app.state.quiz.answers[idx] !== null) {
+                        nextBtn.disabled = false;
+                        nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                        if(idx === 13) {
+                            nextBtn.innerText = "完成測驗，前往下一步";
+                            nextBtn.onclick = () => app.nextPhase(2);
+                        } else {
+                            nextBtn.innerText = "下一題 →";
+                            nextBtn.onclick = () => app.quiz.next();
+                        }
+                    } else {
+                        nextBtn.disabled = true;
+                        nextBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                        nextBtn.innerText = "下一題 →";
+                    }
+                },
+                select(optIdx) {
+                    app.state.quiz.answers[app.state.quiz.currentIndex] = optIdx;
+                    this.render();
+                },
+                next() {
+                    if(app.state.quiz.currentIndex < 13) {
+                        app.state.quiz.currentIndex++;
+                        this.render();
+                    }
+                },
+                prev() {
+                    if(app.state.quiz.currentIndex > 0) {
+                        app.state.quiz.currentIndex--;
+                        this.render();
+                    }
+                }
+            },
+
+            // 思：深度討論邏輯
+            reflect: {
+                selectTopic(topicKey) {
+                    app.state.reflect.topic = topicKey;
+                    const data = app.reflectData[topicKey];
+                    
+                    document.getElementById('reflect-selection').classList.add('hidden');
+                    const form = document.getElementById('reflect-form');
+                    form.classList.remove('hidden');
+                    
+                    document.getElementById('topic-badge').innerText = `議題 ${topicKey}`;
+                    document.getElementById('topic-title').innerText = data.t;
+                    document.getElementById('topic-bg').innerText = data.bg;
+                    document.getElementById('topic-hint').innerText = data.hint;
+                    
+                    const ul = document.getElementById('topic-qs');
+                    ul.innerHTML = data.qs.map(q => `<li>${q}</li>`).join('');
+                },
+                reset() {
+                    app.state.reflect.topic = '';
+                    app.state.reflect.answer = '';
+                    document.getElementById('reflect-answer').value = '';
+                    document.getElementById('reflect-form').classList.add('hidden');
+                    document.getElementById('reflect-selection').classList.remove('hidden');
+                }
+            },
+
+            // 修：自我覺察邏輯
+            lookWithin: {
+                prompts: {
+                    "期待被肯定": "如果沒有人肯定我的付出，我還願意做嗎？我所追求的是事情的成就，還是自己的成就？",
+                    "堅持自己是對的": "我真正放不下的是事情本身、自己的立場，還是希望別人認同我？",
+                    "沒有真正理解對方": "我給予的是對方真正需要的，還是我認為他應該接受的？",
+                    "忘記初心": "我現在所做的事情，有多少出於當初的願心？又有多少只是習慣或壓力？",
+                    "沒有行動": "阻礙我的究竟是能力不足、缺乏勇氣，還是一直等待更理想的因緣？",
+                    "其他": "回想最近一件真實發生的事，觀察自己當時的動機、期待與行為。"
+                },
+                updatePrompt() {
+                    const select = document.getElementById('awareness-select');
+                    const val = select.value;
+                    app.state.lookWithin.awareness = val;
+                    
+                    const area = document.getElementById('awareness-prompt-area');
+                    const text = document.getElementById('awareness-prompt-text');
+                    
+                    if(val) {
+                        text.innerText = this.prompts[val];
+                        area.classList.remove('hidden');
+                        // Trigger reflow
+                        void area.offsetWidth;
+                        area.classList.remove('opacity-0');
+                    }
+                }
+            },
+
+            // 行：行動卡生成
+            practice: {
+                updateCard() {
+                    const s = app.state.practice;
+                    s.dir = document.getElementById('action-dir').value.split('：')[0];
+                    s.what = document.getElementById('action-what').value;
+                    s.where = document.getElementById('action-where').value;
+                    s.check = document.getElementById('action-check').value;
+                    s.memo = document.getElementById('action-memo').value;
+
+                    const canvas = document.getElementById('action-canvas');
+                    const ctx = canvas.getContext('2d');
+                    
+                    // 背景
+                    ctx.fillStyle = '#FCFAF5'; // bg
+                    ctx.fillRect(0, 0, 400, 500);
+                    
+                    // 邊框
+                    ctx.strokeStyle = '#BDCDD0';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(20, 20, 360, 460);
+                    
+                    // Header
+                    ctx.fillStyle = '#86AEB5';
+                    ctx.fillRect(20, 20, 360, 60);
+                    ctx.fillStyle = '#FCFAF5';
+                    ctx.font = 'bold 24px "Noto Serif TC", serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('佛教靠我・七日實踐', 200, 58);
+                    
+                    // Name & Dir
+                    ctx.fillStyle = '#203D4B';
+                    ctx.font = '16px "Noto Sans TC", sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(`學員：${app.state.userName || '未命名'}`, 40, 110);
+                    
+                    ctx.fillStyle = '#D87956';
+                    ctx.font = 'bold 16px "Noto Sans TC", sans-serif';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(`方向：${s.dir || '未選擇'}`, 360, 110);
+
+                    // Divider
+                    ctx.beginPath();
+                    ctx.moveTo(40, 125);
+                    ctx.lineTo(360, 125);
+                    ctx.strokeStyle = '#BDCDD0';
+                    ctx.stroke();
+
+                    // Content
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = '#86AEB5';
+                    ctx.font = '12px "Noto Sans TC", sans-serif';
+                    
+                    const drawField = (label, text, y) => {
+                        ctx.fillStyle = '#86AEB5';
+                        ctx.fillText(label, 40, y);
+                        ctx.fillStyle = '#203D4B';
+                        ctx.font = '16px "Noto Sans TC", sans-serif';
+                        // 簡單換行處理
+                        if(text.length > 18) {
+                            ctx.fillText(text.substring(0,18), 40, y + 25);
+                            ctx.fillText(text.substring(18,36), 40, y + 48);
+                            return y + 60;
+                        } else {
+                            ctx.fillText(text || '___________________', 40, y + 25);
+                            return y + 40;
+                        }
+                    };
+
+                    let currY = 150;
+                    currY = drawField('【具體行動】', s.what, currY) + 20;
+                    currY = drawField('【對象 / 時間 / 地點】', s.where, currY) + 20;
+                    currY = drawField('【檢視方法】', s.check, currY) + 20;
+                    
+                    // Memo Section
+                    ctx.fillStyle = '#F5F2E9';
+                    ctx.fillRect(40, currY, 320, 80);
+                    ctx.fillStyle = '#D87956';
+                    ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+                    ctx.fillText('心靈提醒', 50, currY + 20);
+                    ctx.fillStyle = '#203D4B';
+                    ctx.font = 'italic 16px "Noto Serif TC", serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`「${s.memo || '不忘初心'}」`, 200, currY + 50);
+                },
+                downloadCard() {
+                    const canvas = document.getElementById('action-canvas');
+                    const link = document.createElement('a');
+                    link.download = `佛教靠我_行動卡_${app.state.userName}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                }
+            },
+
+            // 計算分數與提交
+            submitData() {
+                // Check if all fields are filled minimally
+                if(!this.state.reflect.topic || !this.state.lookWithin.awareness) {
+                    alert("請確保已完成「思」與「修」階段的選擇。");
+                    return;
+                }
+
+                document.getElementById('page-4').classList.remove('active');
+                document.getElementById('page-4').style.display = 'none';
+                
+                const p5 = document.getElementById('page-5');
+                p5.style.display = 'block';
+                p5.classList.add('active');
+                
+                document.getElementById('progress-nav').classList.add('hidden');
+                document.getElementById('loading-state').style.display = 'flex';
+                document.getElementById('success-state').classList.add('hidden');
+
+                // 計算分數
+                let score = 0;
+                this.state.quiz.answers.forEach((ans, idx) => {
+                    if(ans !== null && this.quizData[idx].opts[ans].c) {
+                        score++;
+                    }
+                });
+
+                // 模擬 API 延遲
+                setTimeout(() => {
+                    document.getElementById('loading-state').style.display = 'none';
+                    document.getElementById('success-state').classList.remove('hidden');
+                    
+                    document.getElementById('final-name').innerText = this.state.userName;
+                    document.getElementById('final-score').innerText = score;
+                    document.getElementById('final-action').innerText = this.state.practice.dir || '未指定';
+                    
+                    // 這裡可以將資料打給 Google Apps Script Web App URL
+                    console.log("Mock Submit Payload:", JSON.stringify(this.state));
+                }, 2000);
+            }
+        };
+
+        // 啟動初始化
+        window.onload = () => {
+            app.init();
+            // Optional: for dev testing, jump to specific step
+            // app.state.userName = "Test"; app.nextPhase(4); app.practice.updateCard();
+        };
+    </script>
+</body>
+</html>
